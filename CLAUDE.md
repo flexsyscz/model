@@ -61,9 +61,9 @@ DB=pgsql "$P" vendor/bin/tester -p "$P" -C tests -s
 
 ## Stav projektu
 
-- Aktuální verze je **v2.1** (tag na `main`, `682f30d`, vydaná 2026-12-14 přes PR #1), větev `release/2.1`. `branch-alias` `dev-main: 2.1-dev`. Starší řady: větev `release/1.0` (na GitHubu) / `v1.0` (lokálně a na GitLabu), `release/2.0` neexistuje.
+- Aktuální verze je **v2.1** (tag na `main`, `682f30d`, vydaná 2026-12-14 přes PR #1), větev `release/2.1`. `branch-alias` `dev-main: 2.1-dev`. Starší řady: větev `release/1.0`, `release/2.0` neexistuje.
 - Změny se dělají ve vlastní větvi a do `main` jdou přes pull request na GitHubu.
-- `framework`: závislost zvednutá na `^2.1` a služba `Checker` odstraněná z `config/model.neon` (necommitováno ve `framework`, ověřeno PHPStanem a načtením stránek). `security` vyžaduje `^2.0`, zvednutí se řeší samostatně.
+- `framework` i `security` vyžadují `^2.1`, služba `Checker` je z `framework/config/model.neon` odstraněná.
 - Remoty `github-model` (repozitář `flexsyscz/model`, s CI) a `gitlab-docker`.
 - 2026-12-14: vydána **v2.1**.
 - 2026-12-14: krok 4 (`e73eb7a`): PSR-4 (ověřeno `dump-autoload --strict-psr`), `readme.md` s dokumentací, `CHANGELOG.md` pro 2.1 (pořadí oddílů podle konvence). Zbývá vydání v2.1 (PR → `main`, tag, `release/2.1`) a zvednutí závislosti ve `framework` a `security`. Z dotčeného API používá `framework` jen službu `Checker` v `config/model.neon` (odstranit).
