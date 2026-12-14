@@ -11,7 +11,8 @@ Changelog
 
 **Added**
 
-- License, changelog and a Docker environment with test databases (MariaDB, MySQL, PostgreSQL).
+- License, changelog and continuous integration.
+- Tests run on MariaDB 10.6 – 11.8, MySQL 8.0 – 9 and PostgreSQL 14 – 18, locally in Docker (`compose.yaml`).
 
 **Changed**
 

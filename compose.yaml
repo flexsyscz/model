@@ -2,13 +2,15 @@
 # Data live in tmpfs, every `docker compose up` starts with empty databases.
 #   docker compose up -d --wait
 #   docker compose down
-# Ports can be overridden by environment variables (MARIADB_PORT, MYSQL_PORT, POSTGRES_PORT).
+# Versions and ports can be overridden by environment variables, e.g. another version:
+#   MARIADB_VERSION=10.6 docker compose up -d --wait --force-recreate mariadb
+# MARIADB_VERSION, MYSQL_VERSION, POSTGRES_VERSION, MARIADB_PORT, MYSQL_PORT, POSTGRES_PORT
 
 name: flexsyscz-model
 
 services:
   mariadb:
-    image: mariadb:11.4
+    image: mariadb:${MARIADB_VERSION:-11.4}
     environment:
       MARIADB_DATABASE: model_test
       MARIADB_USER: test
@@ -25,7 +27,7 @@ services:
       retries: 30
 
   mysql:
-    image: mysql:8.4
+    image: mysql:${MYSQL_VERSION:-8.4}
     environment:
       MYSQL_DATABASE: model_test
       MYSQL_USER: test
@@ -43,11 +45,13 @@ services:
       retries: 60
 
   postgres:
-    image: postgres:17
+    image: postgres:${POSTGRES_VERSION:-17}
     environment:
       POSTGRES_DB: model_test
       POSTGRES_USER: test
       POSTGRES_PASSWORD: test
+      # the same data directory for all versions (18+ defaults to /var/lib/postgresql/<major>/docker)
+      PGDATA: /var/lib/postgresql/data
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-54320}:5432"
     tmpfs:

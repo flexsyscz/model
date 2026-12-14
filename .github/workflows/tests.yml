@@ -1,0 +1,123 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: PHP ${{ matrix.php }}, ${{ matrix.db }}${{ matrix.dependencies == 'lowest' && ' (lowest deps)' || '' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # current LTS versions of the databases on all PHP versions
+        php: ['8.1', '8.2', '8.3', '8.4']
+        db: ['mariadb:11.4', 'mysql:8.4', 'postgres:17']
+        dependencies: ['highest']
+        include:
+          # connection of each database family, see tests/config/databases/
+          - { db: 'mariadb:11.4', platform: mariadb, port: '33306:3306', health: 'healthcheck.sh --connect --innodb_initialized' }
+          - { db: 'mysql:8.4', platform: mysql, port: '33307:3306', health: 'mysqladmin ping -h 127.0.0.1 -utest -ptest' }
+          - { db: 'postgres:17', platform: pgsql, port: '54320:5432', health: 'pg_isready -h 127.0.0.1 -U test -d model_test' }
+
+          # older and newer versions of the databases, from the time of PHP 8.1 – 8.4 on
+          - { php: '8.1', db: 'mariadb:10.6', dependencies: highest, platform: mariadb, port: '33306:3306', health: 'healthcheck.sh --connect --innodb_initialized' }
+          - { php: '8.2', db: 'mariadb:10.11', dependencies: highest, platform: mariadb, port: '33306:3306', health: 'healthcheck.sh --connect --innodb_initialized' }
+          - { php: '8.4', db: 'mariadb:11.8', dependencies: highest, platform: mariadb, port: '33306:3306', health: 'healthcheck.sh --connect --innodb_initialized' }
+          - { php: '8.1', db: 'mysql:8.0', dependencies: highest, platform: mysql, port: '33307:3306', health: 'mysqladmin ping -h 127.0.0.1 -utest -ptest' }
+          - { php: '8.4', db: 'mysql:9', dependencies: highest, platform: mysql, port: '33307:3306', health: 'mysqladmin ping -h 127.0.0.1 -utest -ptest' }
+          - { php: '8.1', db: 'postgres:14', dependencies: highest, platform: pgsql, port: '54320:5432', health: 'pg_isready -h 127.0.0.1 -U test -d model_test' }
+          - { php: '8.2', db: 'postgres:15', dependencies: highest, platform: pgsql, port: '54320:5432', health: 'pg_isready -h 127.0.0.1 -U test -d model_test' }
+          - { php: '8.3', db: 'postgres:16', dependencies: highest, platform: pgsql, port: '54320:5432', health: 'pg_isready -h 127.0.0.1 -U test -d model_test' }
+          - { php: '8.4', db: 'postgres:18', dependencies: highest, platform: pgsql, port: '54320:5432', health: 'pg_isready -h 127.0.0.1 -U test -d model_test' }
+
+          # the lowest versions of the dependencies
+          - { php: '8.1', db: 'mariadb:11.4', dependencies: lowest, platform: mariadb, port: '33306:3306', health: 'healthcheck.sh --connect --innodb_initialized' }
+
+    services:
+      db:
+        image: ${{ matrix.db }}
+        # one service for all families, each image reads only its own variables
+        env:
+          MARIADB_DATABASE: model_test
+          MARIADB_USER: test
+          MARIADB_PASSWORD: test
+          MARIADB_ROOT_PASSWORD: root
+          MYSQL_DATABASE: model_test
+          MYSQL_USER: test
+          MYSQL_PASSWORD: test
+          MYSQL_ROOT_PASSWORD: root
+          POSTGRES_DB: model_test
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+        ports:
+          - ${{ matrix.port }}
+        options: >-
+          --health-cmd "${{ matrix.health }}"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 60
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli, pgsql, pdo_mysql, pdo_pgsql
+          coverage: none
+
+      - uses: ramsey/composer-install@v4
+        with:
+          dependency-versions: ${{ matrix.dependencies }}
+
+      - name: Tests
+        run: vendor/bin/tester -p php -C tests -s
+        env:
+          DB: ${{ matrix.platform }}
+
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: output-php${{ matrix.php }}-${{ matrix.platform }}-${{ strategy.job-index }}
+          path: tests/**/output
+          if-no-files-found: ignore
+
+  phpstan:
+    name: PHPStan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          coverage: none
+
+      - uses: ramsey/composer-install@v4
+
+      - name: PHPStan
+        run: vendor/bin/phpstan analyse --no-progress
+
+  coding-standard:
+    name: Coding standard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # DressCode runs on PHP 8.4+ in its own environment, the target PHP version is read from composer.json
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - name: Install DressCode
+        run: composer create-project dresscode/dresscode:^1.4 temp/dresscode --no-dev --no-interaction --no-progress
+
+      - name: Coding standard
+        run: php temp/dresscode/bin/dresscode check

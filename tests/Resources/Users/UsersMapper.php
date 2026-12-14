@@ -12,9 +12,12 @@ use RuntimeException;
  */
 final class UsersMapper extends Mapper\Dbal\DbalMapper
 {
+	/**
+	 * Recreates the table from tests/config/setup.<platform>.sql.
+	 */
 	public function refresh(): void
 	{
-		$file = __DIR__ . '/../../config/setup.sql';
+		$file = __DIR__ . '/../../config/setup.' . $this->connection->getPlatform()->getName() . '.sql';
 		$content = file_get_contents($file);
 		if ($content === false) {
 			throw new RuntimeException("Cannot read '$file'.");

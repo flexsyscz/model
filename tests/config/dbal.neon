@@ -10,13 +10,13 @@ dbal:
 	username: %db.username%
 	password: %db.password%
 	connectionTz: UTC
-	autowired: %autowired%
 
 orm:
 	model: Tests\Resources\Orm
 
+# Nette Database only for the deprecated ConsistencyChecker
 database:
-	dsn: 'mysql:host=%db.host%;dbname=%db.database%'
+	dsn: %db.dsn%
 	user: %db.username%
 	password: %db.password%
 	options:

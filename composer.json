@@ -26,6 +26,9 @@
 	"autoload": {
 		"classmap": ["src/"]
 	},
+	"autoload-dev": {
+		"classmap": ["tests/Resources/"]
+	},
 	"minimum-stability": "stable",
 	"scripts": {
 		"phpstan": "phpstan analyse",

@@ -7,9 +7,10 @@ parameters:
 		- src
 		- tests
 	excludePaths:
-		- tests/temp
+		- tests/temp (?)
 	ignoreErrors:
 		-
 			# ConsistencyChecker is going to be removed (replaced by framework/bin/deploy/db-checker.sh), not worth fixing
 			identifier: return.type
 			path: src/ConsistencyChecker/Checker.php
+			reportUnmatched: false # older nette/database (--prefer-lowest) types Structure::getColumns() loosely

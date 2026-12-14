@@ -1,13 +1,11 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace Tests\Model;
 
-use Nette;
-use Nextras\Dbal\Utils\DateTimeImmutable;
+use LogicException;
 use Tester\Assert;
 use Tester\TestCase;
+use Tests\Resources\Database;
 use Tests\Resources\Orm;
 use Tests\Resources\Users\User;
 use Tests\Resources\Users\UsersFacade;
@@ -27,52 +25,34 @@ class EntityTest extends TestCase
 
 	public function setUp(): void
 	{
-		$configurator = new Nette\Bootstrap\Configurator();
-		$configurator->addConfig(__DIR__ . '/../config/dbal.neon')
-			->addConfig(__DIR__ . '/../config/local.neon');
-
-		$configurator->setTempDirectory(__DIR__ . '/../temp');
-		$container = $configurator->createContainer();
-
-		$this->orm = $container->getByType(Orm::class);
+		$this->orm = Database::createContainer()->getByType(Orm::class);
 		$this->orm->users->refresh();
 	}
 
+
 	public function testEntityEnumWrapper(): void
 	{
-		$users = $this->orm->users->findBy(['username' => 'john.doe']);
-		foreach ($users->fetchAll() as $user) {
-			if ($user instanceof User) {
-				Assert::equal(UserType::Manager->value, $user->type->value);
-			}
-		}
+		Assert::same(UserType::Manager, $this->getUser('john.doe')->type);
 	}
 
 
 	public function testEntityJsonWrapper(): void
 	{
-		$users = $this->orm->users->findBy(['username' => 'john.doe']);
-		foreach ($users->fetchAll() as $user) {
-			if ($user instanceof User) {
-				Assert::equal(1, $user->profile->array[0]);
-				Assert::equal('gold', $user->profile->color);
-				Assert::equal(true, $user->profile->boolean);
-				Assert::equal(null, $user->profile->null);
-			}
-		}
+		$profile = $this->getUser('john.doe')->profile;
+		Assert::same([1, 2, 3], $profile->array);
+		Assert::same('gold', $profile->color);
+		Assert::true($profile->boolean);
+		Assert::null($profile->null);
+		Assert::same(123, $profile->number);
 	}
 
 
 	public function testEntitySerializationWrapper(): void
 	{
-		$users = $this->orm->users->findBy(['username' => 'john.doe']);
-		foreach ($users->fetchAll() as $user) {
-			if ($user instanceof User) {
-				Assert::equal('2020-10-28 12:04', $user->metadata['created']);
-				Assert::equal('2020-11-01 11:21', $user->metadata['updated']);
-				Assert::equal(null, $user->metadata['photo']);
-			}
-		}
+		$metadata = $this->getUser('john.doe')->metadata;
+		Assert::same('2020-10-28 12:04', $metadata['created']);
+		Assert::same('2020-11-01 11:21', $metadata['updated']);
+		Assert::null($metadata['photo']);
 	}
 
 
@@ -85,44 +65,60 @@ class EntityTest extends TestCase
 			'profile' => ['test' => 'aaa'],
 			'metadata' => ['meta' => true],
 		]);
+		if (!$user instanceof User) {
+			throw new LogicException(sprintf('Expected %s.', User::class));
+		}
 
 		$this->orm->users->persistAndFlush($user);
+		$this->orm->clear();
 
-		Assert::true($user instanceof User, sprintf('Expected %s', User::class));
-		if ($user instanceof User) {
-			Assert::notNull($user->createdAt, sprintf('Expected %s', DateTimeImmutable::class));
-		}
+		Assert::same(2, $this->orm->users->findAll()->count());
+		$user = $this->getUser('jack.black');
+		Assert::same('12345', $user->password);
+		Assert::same(UserType::Admin, $user->type);
+		Assert::same('aaa', $user->profile->test);
+		Assert::same(['meta' => true], $user->metadata);
+		Assert::notNull($user->createdAt);
+		Assert::null($user->updatedAt);
 	}
 
 
 	public function testUpdateEntity(): void
 	{
-		$newPassword = '123456';
-		$users = $this->orm->users->findBy(['username' => 'john.doe']);
-		foreach ($users->fetchAll() as $user) {
-			if ($user instanceof User) {
-				$user->password = $newPassword;
-				$this->orm->users->persistAndFlush($user);
-			}
-		}
+		$user = $this->getUser('john.doe');
+		Assert::null($user->updatedAt);
 
-		$users = $this->orm->users->findBy(['username' => 'john.doe']);
-		foreach ($users->fetchAll() as $user) {
-			Assert::equal($newPassword, $user->password);
-			Assert::notNull($user->updatedAt, sprintf('Expected %s', DateTimeImmutable::class));
-		}
+		$user->password = '123456';
+		$this->orm->users->persistAndFlush($user);
+		$this->orm->clear();
+
+		$user = $this->getUser('john.doe');
+		Assert::same('123456', $user->password);
+		Assert::notNull($user->updatedAt);
 	}
 
 
 	public function testFacade(): void
 	{
 		$facade = new UsersFacade($this->orm);
-		Assert::equal(UsersRepository::class, $facade->getRepository()::class);
+		Assert::same(UsersRepository::class, $facade->getRepository()::class);
 
-		foreach ($facade->getAllUsers() as $user) {
-			Assert::equal(User::class, $user::class);
+		$users = $facade->getAllUsers();
+		Assert::count(1, $users);
+		Assert::type(User::class, $users[0]);
+	}
+
+
+	private function getUser(string $username): User
+	{
+		$user = $this->orm->users->getBy(['username' => $username]);
+		if ($user === null) {
+			throw new LogicException("User '$username' not found.");
 		}
+
+		return $user;
 	}
 }
+
 
 (new EntityTest)->run();
