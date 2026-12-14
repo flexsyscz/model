@@ -2,11 +2,20 @@ SET client_encoding = 'UTF8';
 SET TIME ZONE 'UTC';
 
 DROP TABLE IF EXISTS "users";
+DROP TABLE IF EXISTS "tags";
+
+CREATE TABLE "tags" (
+  "id" serial NOT NULL,
+  "name" varchar(60) NOT NULL,
+  PRIMARY KEY ("id")
+);
+
 CREATE TABLE "users" (
   "id" serial NOT NULL,
   "username" varchar(60) NOT NULL,
   "password" varchar(60) NOT NULL,
   "type" varchar(20) NOT NULL,
+  "level" varchar(10) NULL,
   "profile" text NOT NULL,
   "metadata" text NOT NULL,
   "created_at" timestamp NOT NULL,

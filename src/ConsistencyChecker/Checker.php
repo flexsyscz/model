@@ -5,6 +5,10 @@ namespace Flexsyscz\Model\ConsistencyChecker;
 use Nette\Database\Structure;
 
 
+/**
+ * @deprecated Compares only columns and works with MySQL/MariaDB only, it will be removed in 3.0.
+ * Use bin/deploy/db-checker.sh of flexsyscz/framework instead.
+ */
 final class Checker
 {
 	private Structure $structure;

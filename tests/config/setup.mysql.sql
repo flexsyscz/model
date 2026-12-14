@@ -2,11 +2,20 @@ SET NAMES utf8mb4;
 SET time_zone = '+00:00';
 
 DROP TABLE IF EXISTS `users`;
+DROP TABLE IF EXISTS `tags`;
+
+CREATE TABLE `tags` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(60) NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_czech_ci;
+
 CREATE TABLE `users` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `username` varchar(60) NOT NULL,
   `password` varchar(60) NOT NULL,
   `type` varchar(20) NOT NULL,
+  `level` varchar(10) NULL,
   `profile` text NOT NULL,
   `metadata` text NOT NULL,
   `created_at` datetime NOT NULL,

@@ -4,7 +4,7 @@ Knihovna `flexsyscz/model`: základ modelu nad Nextras ORM. Abstraktní `Entity`
 
 Společná pravidla knihoven (PHP verze, DressCode, CI, konvence, vydávání) jsou v nadřazeném `../CLAUDE.md`. Tady je jen to, co je specifické pro tento balíček.
 
-Převod na DressCode a GitHub CI je hotový (kroky 1 a 2 plánu). GitHub repozitář zatím neexistuje, CI tedy ještě neběželo.
+Převod na DressCode a GitHub CI je hotový (kroky 1 a 2 plánu), opravy bez změny API také (krok 3). CI zatím neběželo (větev není pushnutá).
 
 ## Prostředí
 
@@ -26,7 +26,8 @@ Testy jsou integrační, potřebují databázi. `compose.yaml` spouští tři se
 - `docker compose up -d --wait` (počká na healthcheck), `docker compose down`.
 - Brew PHP 8.1–8.4 má `mysqli`, `pgsql`, `pdo_mysql` i `pdo_pgsql`.
 - Testy vybírají databázi proměnnou `DB` (`mariadb` výchozí, `mysql`, `pgsql`), viz `Tests\Resources\Database`. Lokální úpravy připojení patří do `tests/config/databases/<db>.local.neon` (ignorovaný gitem).
-- Testy v `setUp()` zakládají tabulku znovu (`UsersMapper::refresh()` nad `tests/config/setup.<mysql|pgsql>.sql`, název podle platformy DBAL). Paralelní běh Testeru je ošetřený zámkem `Environment::lock('database-<db>')` v `Database::createContainer()`: každý testový proces drží databázi po celou dobu, testy nad DB tedy běží po jednom.
+- Cache metadat Nextras je v `tests/temp`. Po změně testových entit nebo `Orm` ji smazat (`run-tests.sh` ji maže na konci), jinak hlásí `Entity metadata for … does not exist`.
+- Testy v `setUp()` zakládají tabulky znovu (`UsersMapper::refresh()` nad `tests/config/setup.<mysql|pgsql>.sql`, název podle platformy DBAL). Paralelní běh Testeru je ošetřený zámkem `Environment::lock('database-<db>')` v `Database::createContainer()`: každý testový proces drží databázi po celou dobu, testy nad DB tedy běží po jednom.
 - Ověřené verze (lokálně i v CI matici): MariaDB 10.6, 10.11, 11.4, 11.8; MySQL 8.0, 8.4, 9; PostgreSQL 14–18.
 
 ## Příkazy
@@ -50,10 +51,10 @@ DB=pgsql "$P" vendor/bin/tester -p "$P" -C tests -s
 
 ## Struktura
 
-- `src/Entity.php`: abstraktní entita nad `Nextras\Orm\Entity\Entity`, implementuje `Nette\Security\Resource` (`getResourceId()` = název třídy). `fromValues(array)` vytvoří entitu a nastaví hodnoty. `onCreate()` nastaví `createdAt`, `onBeforeUpdate()` `updatedAt` (přes `DateTimeProvider::now()`); když vlastnost neexistuje, výjimku tiše spolkne.
+- `src/Entity.php`: abstraktní entita nad `Nextras\Orm\Entity\Entity`, implementuje `Nette\Security\Resource` (`getResourceId()` = název třídy). `fromValues(array)` vytvoří entitu a nastaví hodnoty. `onCreate()` nastaví `createdAt`, `onBeforeUpdate()` `updatedAt` (přes `DateTimeProvider::now()`), jen pokud entita vlastnost deklaruje (`getMetadata()->hasProperty()`).
 - `src/Facade.php`: abstraktní generická fasáda (`@template E`). `getRepository()` odvodí třídu repozitáře nahrazením přípony `Facade` → `Repository` (stejný namespace). Abstraktní `create(Values)`, `update(IEntity, Values)`, `delete(IEntity)`, `flush()`.
 - `src/Values.php`: prázdné rozhraní pro hodnotové objekty (`*Values` v aplikaci jsou `readonly` třídy).
-- `src/Wrappers/`: `EnumWrapper` (backed enum ↔ string), `JsonWrapper` (`Json::encode`/`decode`, dekóduje do `stdClass`), `SerializationWrapper` (`serialize`/`unserialize` pole).
+- `src/Wrappers/`: `EnumWrapper` (backed enum, validace v `setInjectedValue()`, `@deprecated` – Nextras 5 umí enumy nativně), `JsonWrapper` (`Json::encode` čehokoli kromě `null`, dekóduje do `stdClass`), `SerializationWrapper` (`serialize`/`unserialize` pole, objekty se neobnovují).
 - `src/Users/`: prázdné abstraktní `User` a `UsersFacade` jako společný typ pro `flexsyscz/security`.
 - `src/ConsistencyChecker/Checker.php`: porovnání struktury DB přes `Nette\Database\Structure`. **Ruší se**, nahrazuje ho `framework/bin/deploy/db-checker.sh` (porovnává i indexy, cizí klíče, pohledy, PostgreSQL).
 - `tests/`: Nette Tester, `tests/Resources` přes `autoload-dev` (classmap): `Database` (výběr DB, kontejner, zámek), testovací `Orm`, `User`, `UserType`, mapper s `refresh()`, repozitář, fasáda. Konfigurace DI `tests/config/dbal.neon` + `tests/config/databases/<db>.neon`. `CheckerTest` se na PostgreSQL přeskakuje (`Checker` čte metadata specifická pro MySQL).
@@ -62,7 +63,8 @@ DB=pgsql "$P" vendor/bin/tester -p "$P" -C tests -s
 ## Stav projektu
 
 - Aktuální verze **v2.0.1** (tag na `main`, `bb6f1ed`, 2025-01-21). Větev `release/2.0` neexistuje, stará řada 1.x má větev `v1.0`. `branch-alias` je zastaralý `dev-master: 2.0-dev`.
-- Remote jen `gitlab-docker`. Repozitář `flexsyscz/model` na GitHubu a remote `github-model` zatím nejsou.
+- Remoty `github-model` (repozitář `flexsyscz/model`, s CI) a `gitlab-docker`.
+- 2026-12-14: krok 3 hotov: `JsonWrapper` kóduje i objekty; `SerializationWrapper` s `allowed_classes => false`; `EnumWrapper` validuje v `setInjectedValue()` (typ, null), převádí int/string podle typu enumu, `@deprecated`; `Entity` hooky přes `hasProperty()` a `parent::`, `fromValues()` `@return static`; `Facade` generika v phpDocu; `Checker` `@deprecated`. Regresní testy v `tests/Wrappers/WrappersTest.phpt` (4 z nich na původním kódu selžou), `EntityTest` pokrývá entitu bez časových značek (`Tests\Resources\Tags\Tag`) a fasádu (`UserValues`). Ověřeno: `run-tests.sh` (PHP 8.1–8.4 × 3 DB) a lowest deps.
 - 2026-12-14: krok 2 hotov ve větvi `fixes-v2.1`: testy nad všemi DB (viz výše), `tests/config/local.neon` s heslem odstraněn z gitu (zůstává v historii), schéma pro MySQL i PostgreSQL bez pevného `id` v `INSERT`, asserty kontrolují počty řádků a znovu načtená data (`$orm->clear()`), testovací `User` má správné typy (`\stdClass $profile`, `array $metadata`), CI workflow. Ověřeno lokálně: všechny verze DB z matice na PHP 8.1 a 8.4; `--prefer-lowest` (PHP 8.1, MariaDB i PostgreSQL) včetně PHPStanu. Kvůli lowest deps: testový kontejner zapíná jen potřebná rozšíření `Configurator` (rozšíření `security` z `nette/security` 3.2.0 vyžaduje `nette/http`), výjimka pro `Checker` v `phpstan.neon` má `reportUnmatched: false` a `excludePaths` je volitelná `tests/temp (?)` (v čistém checkoutu neexistuje). Commit ve větvi `fixes-v2.1`.
 - 2026-12-14: krok 1 plánu hotov (commit `9cca4ec` ve větvi `fixes-v2.1`): `composer.json` (`php: 8.1 - 8.4`, `nette/utils`, bez `nette/coding-standard`, `dev-main: 2.1-dev`), DressCode (`dresscode.neon`, skripty z `file-system`, `fix-cs.sh` nad `src/` i `tests/`), `.gitattributes`, `.gitignore`, `LICENSE`, `CHANGELOG.md`, PHPStan nad `tests/` bez chyb (výjimka jen pro `ConsistencyChecker`, `tests/temp` vyřazen). Testovací enum `UserType` má případy v PascalCase. `UsersMapper::refresh()` posílá SQL přímo driveru (bez zdvojování `[`/`]`). Testy entit OK na PHP 8.1–8.4 s MariaDB i MySQL.
 - 2026-12-14: založen `CLAUDE.md`, Docker prostředí (`compose.yaml`, `tests/config/databases/`), analýza kódu a plán níže. Ověřeno: připojení ke všem třem DB přes Nextras DBAL na PHP 8.1 i 8.4; testy entit (`tests/Model`) procházejí na MariaDB i MySQL s `-j 1`. PostgreSQL zatím nemá schéma (`setup.sql` je MySQL syntaxe).
@@ -92,13 +94,13 @@ Pořadí kroků, každý krok odsouhlasí uživatel. Kroky 1–4 nemění API �
 
 1. ✅ **Převod na standard knihoven** (vzor `file-system`): `composer.json` (`php: 8.1 - 8.4`, `nette/utils`, bez `nette/coding-standard` a `allow-plugins`, `dev-main: 2.1-dev`), `dresscode.neon` + `check-cs.sh`/`fix-cs.sh`/`run-tests.sh` z `file-system` (`run-tests.sh` navíc `docker compose up -d --wait` a běh přes všechny DB), `.gitattributes` (včetně `compose.yaml`), `.gitignore` (`/temp`), `LICENSE`, `CHANGELOG.md`, PHPStan i nad `tests/`, `fix-cs.sh` nad celým kódem.
 2. ✅ **Testy nad všemi DB**: výběr DB proměnnou prostředí (`DB=mariadb|mysql|pgsql`, výchozí `mariadb`) a konfigurací z `tests/config/databases/`; `local.neon` z gitu odstranit (volitelný lokální override ignorovaný gitem); schéma `setup.mysql.sql` a `setup.pgsql.sql`; serializace přístupu k DB (`Tester\Environment::lock()`) nebo vlastní schéma/DB na proces; asserty na počet řádků; `autoload-dev` místo ručních `require`; testy wrapperů bez DB (unit) + roundtrip přes DB. GitHub Actions: matice PHP × DB přes service kontejnery (MariaDB 11.4, MySQL 8.4, PostgreSQL 17), lowest deps na PHP 8.1, PHPStan, DressCode. Založit GitHub repozitář a remote `github-model`.
-3. **Opravy bez změny API** (další krok) (s regresními testy):
+3. ✅ **Opravy bez změny API** (s regresními testy):
    - `JsonWrapper`: kódovat i objekty (`stdClass`, `JsonSerializable`), oprava phpDocu; řetězec dál kódovat jako JSON hodnotu (změna by byla BC break).
    - `SerializationWrapper`: odstranit `@`, chyba dekódování → výjimka nebo log místo tichého `null` (rozhodnout), `allowed_classes => false`.
    - `EnumWrapper`: kontrola `BackedEnum` dané třídy, neplatná hodnota → výjimka, int-backed enum bez převodu na string; označit `@deprecated` ve prospěch nativní podpory Nextras (jen vynechat `{wrapper …}`).
    - `Entity`: `hasProperty()` místo try/catch, volat `parent::`, `fromValues()` s phpDoc `@return static`.
    - `Facade`: phpDoc generika (`@return E`, `@param E`), aby aplikace nepotřebovaly `@method` a `instanceof`; volitelně cache repozitáře.
-4. **Přechod na PSR-4** a dokumentace v `readme.md` (entita, fasáda, wrappery, testovací DB). Vydat **v2.1**, zvednout závislost ve `framework` a `security`.
+4. **Přechod na PSR-4** (další krok) a dokumentace v `readme.md` (entita, fasáda, wrappery, testovací DB). Vydat **v2.1**, zvednout závislost ve `framework` a `security`.
 5. **`ConsistencyChecker` pryč** (v3.0): ve v2.1 označit `@deprecated` (odkaz na `framework/bin/deploy/db-checker.sh`) a ve `framework` odstranit službu z `config/model.neon`; ve v3.0 smazat `src/ConsistencyChecker`, test, `database:` z `tests/config/dbal.neon` a závislost `nette/database` (framework ji má vlastní).
 
 ### Rozhodnutí (2026-12-14)

@@ -11,6 +11,7 @@ use Nextras\Dbal\Utils\DateTimeImmutable;
  * @property        string                          $username
  * @property        string                          $password
  * @property        UserType                        $type                       {wrapper \Flexsyscz\Model\Wrappers\EnumWrapper}
+ * @property        UserLevel|null                  $level                      {wrapper \Flexsyscz\Model\Wrappers\EnumWrapper}
  * @property        \stdClass                       $profile                    {wrapper \Flexsyscz\Model\Wrappers\JsonWrapper}
  * @property        array<string, mixed>            $metadata                   {wrapper \Flexsyscz\Model\Wrappers\SerializationWrapper}
  * @property        DateTimeImmutable               $createdAt

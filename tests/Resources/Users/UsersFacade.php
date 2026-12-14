@@ -4,7 +4,7 @@ namespace Tests\Resources\Users;
 
 use Flexsyscz\Model\Facade;
 use Flexsyscz\Model\Values;
-use Nextras;
+use Nextras\Orm\Entity\IEntity;
 
 
 /**
@@ -12,28 +12,41 @@ use Nextras;
  */
 final class UsersFacade extends Facade
 {
-	public function create(Values $values): Nextras\Orm\Entity\IEntity
+	/**
+	 * @param UserValues $values
+	 */
+	public function create(Values $values): User
 	{
-		$entity = new User;
+		$user = new User;
+		$user->username = $values->username;
+		$user->password = $values->password;
+		$user->type = $values->type;
+		$user->profile = new \stdClass;
+		$user->metadata = [];
 
+		$this->getRepository()->persist($user);
+		return $user;
+	}
+
+
+	/**
+	 * @param User $entity
+	 * @param UserValues $values
+	 */
+	public function update(IEntity $entity, Values $values): void
+	{
+		$entity->password = $values->password;
+		$entity->type = $values->type;
 		$this->getRepository()->persist($entity);
-		return $entity;
 	}
 
 
-	public function update(Nextras\Orm\Entity\IEntity $entity, Values $values): void
+	/**
+	 * @param User $entity
+	 */
+	public function delete(IEntity $entity): void
 	{
-		if ($entity instanceof User) {
-			$this->getRepository()->persist($entity);
-		}
-	}
-
-
-	public function delete(Nextras\Orm\Entity\IEntity $entity): void
-	{
-		if ($entity instanceof User) {
-			$this->getRepository()->remove($entity);
-		}
+		$this->getRepository()->remove($entity);
 	}
 
 

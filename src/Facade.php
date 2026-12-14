@@ -40,11 +40,20 @@ abstract class Facade
 	}
 
 
+	/**
+	 * @return E
+	 */
 	abstract public function create(Values $values): Nextras\Orm\Entity\IEntity;
 
 
+	/**
+	 * @param E $entity
+	 */
 	abstract public function update(Nextras\Orm\Entity\IEntity $entity, Values $values): void;
 
 
+	/**
+	 * @param E $entity
+	 */
 	abstract public function delete(Nextras\Orm\Entity\IEntity $entity): void;
 }

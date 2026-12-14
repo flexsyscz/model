@@ -7,9 +7,11 @@ use Tester\Assert;
 use Tester\TestCase;
 use Tests\Resources\Database;
 use Tests\Resources\Orm;
+use Tests\Resources\Tags\Tag;
 use Tests\Resources\Users\User;
 use Tests\Resources\Users\UsersFacade;
 use Tests\Resources\Users\UsersRepository;
+use Tests\Resources\Users\UserValues;
 use Tests\Resources\Users\UserType;
 
 require __DIR__ . '/../bootstrap.php';
@@ -65,9 +67,8 @@ class EntityTest extends TestCase
 			'profile' => ['test' => 'aaa'],
 			'metadata' => ['meta' => true],
 		]);
-		if (!$user instanceof User) {
-			throw new LogicException(sprintf('Expected %s.', User::class));
-		}
+		Assert::type(User::class, $user);
+		Assert::notNull($user->createdAt);
 
 		$this->orm->users->persistAndFlush($user);
 		$this->orm->clear();
@@ -98,6 +99,21 @@ class EntityTest extends TestCase
 	}
 
 
+	public function testEntityWithoutTimestamps(): void
+	{
+		$tag = Tag::fromValues(['name' => 'news']);
+		$this->orm->tags->persistAndFlush($tag);
+
+		$tag->name = 'updates';
+		$this->orm->tags->persistAndFlush($tag);
+		$this->orm->clear();
+
+		$tag = $this->orm->tags->getBy(['name' => 'updates']);
+		Assert::type(Tag::class, $tag);
+		Assert::same(Tag::class, $tag?->getResourceId());
+	}
+
+
 	public function testFacade(): void
 	{
 		$facade = new UsersFacade($this->orm);
@@ -106,6 +122,23 @@ class EntityTest extends TestCase
 		$users = $facade->getAllUsers();
 		Assert::count(1, $users);
 		Assert::type(User::class, $users[0]);
+
+		$user = $facade->create(new UserValues('jane.doe', 'secret'));
+		$facade->flush();
+		Assert::same(UserType::User, $user->type);
+
+		$facade->update($user, new UserValues('jane.doe', 'changed', UserType::Admin));
+		$facade->flush();
+		$this->orm->clear();
+
+		$user = $this->getUser('jane.doe');
+		Assert::same('changed', $user->password);
+		Assert::same(UserType::Admin, $user->type);
+		Assert::notNull($user->updatedAt);
+
+		$facade->delete($user);
+		$facade->flush();
+		Assert::count(1, $facade->getAllUsers());
 	}
 
 
