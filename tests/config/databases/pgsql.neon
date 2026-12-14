@@ -1,0 +1,9 @@
+# connection to the test database from compose.yaml (docker compose up -d --wait)
+parameters:
+	db:
+		driver: pgsql
+		host: 127.0.0.1
+		port: 54320
+		username: test
+		password: test
+		database: model_test

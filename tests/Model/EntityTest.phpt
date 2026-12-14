@@ -43,7 +43,7 @@ class EntityTest extends TestCase
 		$users = $this->orm->users->findBy(['username' => 'john.doe']);
 		foreach ($users->fetchAll() as $user) {
 			if ($user instanceof User) {
-				Assert::equal(UserType::MANAGER->value, $user->type->value);
+				Assert::equal(UserType::Manager->value, $user->type->value);
 			}
 		}
 	}
@@ -81,7 +81,7 @@ class EntityTest extends TestCase
 		$user = User::fromValues([
 			'username' => 'jack.black',
 			'password' => '12345',
-			'type' => UserType::ADMIN,
+			'type' => UserType::Admin,
 			'profile' => ['test' => 'aaa'],
 			'metadata' => ['meta' => true],
 		]);

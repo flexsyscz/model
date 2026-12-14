@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace Tests\ConsistencyChecker;
 
@@ -22,7 +20,7 @@ class CheckerTest extends TestCase
 
 	public function setUp(): void
 	{
-		$configurator = new Nette\Bootstrap\Configurator();
+		$configurator = new Nette\Bootstrap\Configurator;
 		$configurator->addConfig(__DIR__ . '/../config/dbal.neon')
 			->addConfig(__DIR__ . '/../config/local.neon');
 
@@ -32,6 +30,7 @@ class CheckerTest extends TestCase
 		$this->checker = $container->getByType(Checker::class);
 	}
 
+
 	public function testChecker(): void
 	{
 		$result = $this->checker->check($this->checker->report());
@@ -39,4 +38,4 @@ class CheckerTest extends TestCase
 	}
 }
 
-(new CheckerTest())->run();
+(new CheckerTest)->run();

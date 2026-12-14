@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace Flexsyscz\Model\Wrappers;
 
@@ -12,7 +10,6 @@ class JsonWrapper extends ImmutableValuePropertyWrapper
 {
 	/**
 	 * @param string|array<mixed>|null $value
-	 * @return string|null
 	 * @throws Nette\Utils\JsonException
 	 */
 	public function convertToRawValue($value): ?string
@@ -23,7 +20,6 @@ class JsonWrapper extends ImmutableValuePropertyWrapper
 
 	/**
 	 * @param string|null $value
-	 * @return mixed
 	 * @throws Nette\Utils\JsonException
 	 */
 	public function convertFromRawValue($value): mixed

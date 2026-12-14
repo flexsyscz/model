@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace Flexsyscz\Model\Wrappers;
 
@@ -33,7 +31,6 @@ class EnumWrapper extends ImmutableValuePropertyWrapper
 
 	/**
 	 * @param mixed $value
-	 * @return string|null
 	 */
 	public function convertToRawValue($value): ?string
 	{
@@ -47,7 +44,6 @@ class EnumWrapper extends ImmutableValuePropertyWrapper
 
 	/**
 	 * @param string|null $value
-	 * @return BackedEnum|null
 	 */
 	public function convertFromRawValue($value): ?BackedEnum
 	{

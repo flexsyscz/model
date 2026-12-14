@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace Tests\Resources\Users;
 
@@ -9,11 +7,14 @@ use Flexsyscz\Model\Values;
 use Nextras;
 
 
+/**
+ * @extends Facade<User>
+ */
 final class UsersFacade extends Facade
 {
 	public function create(Values $values): Nextras\Orm\Entity\IEntity
 	{
-		$entity = new User();
+		$entity = new User;
 
 		$this->getRepository()->persist($entity);
 		return $entity;
@@ -22,7 +23,7 @@ final class UsersFacade extends Facade
 
 	public function update(Nextras\Orm\Entity\IEntity $entity, Values $values): void
 	{
-		if($entity instanceof User) {
+		if ($entity instanceof User) {
 			$this->getRepository()->persist($entity);
 		}
 	}
@@ -30,14 +31,14 @@ final class UsersFacade extends Facade
 
 	public function delete(Nextras\Orm\Entity\IEntity $entity): void
 	{
-		if($entity instanceof User) {
+		if ($entity instanceof User) {
 			$this->getRepository()->remove($entity);
 		}
 	}
 
 
 	/**
-	 * @return User[]|Nextras\Orm\Entity\IEntity[]
+	 * @return User[]
 	 */
 	public function getAllUsers(): array
 	{

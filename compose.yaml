@@ -1,0 +1,59 @@
+# Test databases for the integration tests (MariaDB, MySQL, PostgreSQL).
+# Data live in tmpfs, every `docker compose up` starts with empty databases.
+#   docker compose up -d --wait
+#   docker compose down
+# Ports can be overridden by environment variables (MARIADB_PORT, MYSQL_PORT, POSTGRES_PORT).
+
+name: flexsyscz-model
+
+services:
+  mariadb:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: model_test
+      MARIADB_USER: test
+      MARIADB_PASSWORD: test
+      MARIADB_ROOT_PASSWORD: root
+    ports:
+      - "127.0.0.1:${MARIADB_PORT:-33306}:3306"
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: model_test
+      MYSQL_USER: test
+      MYSQL_PASSWORD: test
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-33307}:3306"
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      # TCP on purpose: during initialization the server listens on the socket only
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-utest", "-ptest"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: model_test
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-54320}:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "test", "-d", "model_test"]
+      interval: 2s
+      timeout: 5s
+      retries: 30

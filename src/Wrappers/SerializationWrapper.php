@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace Flexsyscz\Model\Wrappers;
 
@@ -11,11 +9,10 @@ class SerializationWrapper extends ImmutableValuePropertyWrapper
 {
 	/**
 	 * @param array<mixed>|null $value
-	 * @return string|null
 	 */
 	public function convertToRawValue($value): ?string
 	{
-		return is_array($value) ? @serialize($value) : null;
+		return is_array($value) ? @serialize($value) : null; // @ - kept from 2.0, serializing an array emits no warnings
 	}
 
 
@@ -25,7 +22,7 @@ class SerializationWrapper extends ImmutableValuePropertyWrapper
 	 */
 	public function convertFromRawValue($value): ?array
 	{
-		$result = is_string($value) ? @unserialize($value) : null;
+		$result = is_string($value) ? @unserialize($value) : null; // @ - invalid data returns null
 		return is_array($result) ? $result : null;
 	}
 }

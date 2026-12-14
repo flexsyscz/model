@@ -5,3 +5,11 @@ parameters:
 	level: 9
 	paths:
 		- src
+		- tests
+	excludePaths:
+		- tests/temp
+	ignoreErrors:
+		-
+			# ConsistencyChecker is going to be removed (replaced by framework/bin/deploy/db-checker.sh), not worth fixing
+			identifier: return.type
+			path: src/ConsistencyChecker/Checker.php

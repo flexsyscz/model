@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace Flexsyscz\Model;
 
@@ -19,7 +17,6 @@ abstract class Entity extends Nextras\Orm\Entity\Entity implements Resource
 
 	/**
 	 * @param array<mixed> $values
-	 * @return Nextras\Orm\Entity\IEntity
 	 */
 	public static function fromValues(array $values): Nextras\Orm\Entity\IEntity
 	{
