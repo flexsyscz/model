@@ -1,6 +1,6 @@
 {
 	"name": "flexsyscz/model",
-	"description": "Model features over Nextras ORM & Nette Database.",
+	"description": "Base entity, facade and property wrappers for Nextras ORM.",
 	"keywords": ["flexsyscz", "model", "database", "entity", "repository", "facade"],
 	"homepage": "https://www.flexsys.cz",
 	"license": ["BSD-3-Clause", "GPL-2.0-only", "GPL-3.0-only"],
@@ -11,34 +11,36 @@
 		}
 	],
 	"require": {
-		"php": ">=8.1",
+		"php": "8.1 - 8.4",
 		"nextras/orm": "^5.0",
 		"nette/database": "^3.2",
 		"nette/security": "^3.2",
+		"nette/utils": "^4.0",
 		"flexsyscz/date-time": "^2.0"
 	},
 	"require-dev": {
 		"nette/tester": "^2.5",
 		"phpstan/phpstan-nette": "^2.0",
-		"nette/coding-standard": "^3.3",
 		"nette/bootstrap": "^3.2"
 	},
 	"autoload": {
-		"classmap": ["src/"]
+		"psr-4": {
+			"Flexsyscz\\Model\\": "src/"
+		}
+	},
+	"autoload-dev": {
+		"psr-4": {
+			"Tests\\Resources\\": "tests/Resources/"
+		}
 	},
 	"minimum-stability": "stable",
 	"scripts": {
 		"phpstan": "phpstan analyse",
-		"tester": "tester tests -s"
+		"tester": "tester tests -s -j 1"
 	},
 	"extra": {
 		"branch-alias": {
-			"dev-master": "2.0-dev"
-		}
-	},
-	"config": {
-		"allow-plugins": {
-			"dealerdirect/phpcodesniffer-composer-installer": true
+			"dev-main": "2.1-dev"
 		}
 	}
 }

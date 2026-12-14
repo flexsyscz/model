@@ -1,0 +1,11 @@
+# connection to the test database from compose.yaml (docker compose up -d --wait)
+# local changes belong to the git-ignored tests/config/databases/mariadb.local.neon
+parameters:
+	db:
+		driver: mysqli
+		host: 127.0.0.1
+		port: 33306
+		username: test
+		password: test
+		database: model_test
+		dsn: 'mysql:host=127.0.0.1;port=33306;dbname=model_test'

@@ -1,20 +1,20 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace Tests\Resources\Users;
 
 use Nextras\Orm\Repository\Repository;
 
+
 /**
- * @method  void     refresh()
+ * @extends Repository<User>
+ * @method void refresh()
  */
 final class UsersRepository extends Repository
 {
 	/**
-	 * @return array
+	 * @return list<class-string<User>>
 	 */
-	static function getEntityClassNames() : array
+	public static function getEntityClassNames(): array
 	{
 		return [User::class];
 	}

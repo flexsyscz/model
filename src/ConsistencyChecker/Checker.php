@@ -1,12 +1,14 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace Flexsyscz\Model\ConsistencyChecker;
 
 use Nette\Database\Structure;
 
 
+/**
+ * @deprecated Compares only columns and works with MySQL/MariaDB only, it will be removed in 3.0.
+ * Use bin/deploy/db-checker.sh of flexsyscz/framework instead.
+ */
 final class Checker
 {
 	private Structure $structure;
@@ -50,15 +52,16 @@ final class Checker
 	 * @param  array<int|string, array<int|string, array<string>>> $remote
 	 * @param  array<int|string, array<int|string, array<string>>>|null $local
 	 * @param  string[]|null $description
-	 * @return bool
 	 */
 	public function check(array $remote, ?array $local = null, ?array $description = null): bool
 	{
 		$this->errors = [];
 		$this->warnings = [];
 
-		$local = $local ?? $this->report();
-		$description = is_array($description) && array_key_exists('remote', $description) && array_key_exists('local', $description) ? $description : ['remote' => 'REMOTE', 'local' => 'LOCAL'];
+		$local ??= $this->report();
+		$description = is_array($description) && array_key_exists('remote', $description) && array_key_exists('local', $description)
+			? $description
+			: ['remote' => 'REMOTE', 'local' => 'LOCAL'];
 		$parameters = ['type', 'nullable', 'collation'];
 
 		foreach ($remote as $table => $columns) {
@@ -75,12 +78,29 @@ final class Checker
 
 				foreach ($parameters as $parameter) {
 					if (!array_key_exists($parameter, $local[$table][$name]) && array_key_exists($parameter, $column)) {
-						$this->errors[] = sprintf("[%s] Column '%s' has not defined parameter '%s'", $description['local'], $name, $parameter);
+						$this->errors[] = sprintf(
+							"[%s] Column '%s' has not defined parameter '%s'",
+							$description['local'],
+							$name,
+							$parameter,
+						);
 					} else {
 						if (!array_key_exists($parameter, $column)) {
-							$this->errors[] = sprintf("[%s] Column '%s' has not defined parameter '%s'", $description['remote'], $name, $parameter);
-						} else if ($column[$parameter] !== $local[$table][$name][$parameter]) {
-							$this->warnings[] = sprintf("[%s] Column '%s' parameter '%s' is not equal with local: '%s !== %s'", $description['remote'], $name, $parameter, $column[$parameter], $local[$table][$name][$parameter]);
+							$this->errors[] = sprintf(
+								"[%s] Column '%s' has not defined parameter '%s'",
+								$description['remote'],
+								$name,
+								$parameter,
+							);
+						} elseif ($column[$parameter] !== $local[$table][$name][$parameter]) {
+							$this->warnings[] = sprintf(
+								"[%s] Column '%s' parameter '%s' is not equal with local: '%s !== %s'",
+								$description['remote'],
+								$name,
+								$parameter,
+								$column[$parameter],
+								$local[$table][$name][$parameter],
+							);
 						}
 					}
 				}
@@ -101,12 +121,29 @@ final class Checker
 
 				foreach ($parameters as $parameter) {
 					if (!array_key_exists($parameter, $remote[$table][$name]) && array_key_exists($parameter, $column)) {
-						$this->errors[] = sprintf("[%s] Column '%s' has not defined parameter '%s'", $description['remote'], $name, $parameter);
+						$this->errors[] = sprintf(
+							"[%s] Column '%s' has not defined parameter '%s'",
+							$description['remote'],
+							$name,
+							$parameter,
+						);
 					} else {
 						if (!array_key_exists($parameter, $column)) {
-							$this->errors[] = sprintf("[%s] Column '%s' has not defined parameter '%s'", $description['local'], $name, $parameter);
-						} else if ($column[$parameter] !== $remote[$table][$name][$parameter]) {
-							$this->warnings[] = sprintf("[%s] Column '%s' parameter '%s' is not equal with local: '%s !== %s'", $description['local'], $name, $parameter, $column[$parameter], $remote[$table][$name][$parameter]);
+							$this->errors[] = sprintf(
+								"[%s] Column '%s' has not defined parameter '%s'",
+								$description['local'],
+								$name,
+								$parameter,
+							);
+						} elseif ($column[$parameter] !== $remote[$table][$name][$parameter]) {
+							$this->warnings[] = sprintf(
+								"[%s] Column '%s' parameter '%s' is not equal with local: '%s !== %s'",
+								$description['local'],
+								$name,
+								$parameter,
+								$column[$parameter],
+								$remote[$table][$name][$parameter],
+							);
 						}
 					}
 				}

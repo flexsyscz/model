@@ -1,0 +1,11 @@
+# connection to the test database from compose.yaml (docker compose up -d --wait)
+# local changes belong to the git-ignored tests/config/databases/pgsql.local.neon
+parameters:
+	db:
+		driver: pgsql
+		host: 127.0.0.1
+		port: 54320
+		username: test
+		password: test
+		database: model_test
+		dsn: 'pgsql:host=127.0.0.1;port=54320;dbname=model_test'

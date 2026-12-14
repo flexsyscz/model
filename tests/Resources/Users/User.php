@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace Tests\Resources\Users;
 
@@ -13,8 +11,9 @@ use Nextras\Dbal\Utils\DateTimeImmutable;
  * @property        string                          $username
  * @property        string                          $password
  * @property        UserType                        $type                       {wrapper \Flexsyscz\Model\Wrappers\EnumWrapper}
- * @property 		string							$profile					{wrapper \Flexsyscz\Model\Wrappers\JsonWrapper}
- * @property 		string							$metadata					{wrapper \Flexsyscz\Model\Wrappers\SerializationWrapper}
+ * @property        UserLevel|null                  $level                      {wrapper \Flexsyscz\Model\Wrappers\EnumWrapper}
+ * @property        \stdClass                       $profile                    {wrapper \Flexsyscz\Model\Wrappers\JsonWrapper}
+ * @property        array<string, mixed>            $metadata                   {wrapper \Flexsyscz\Model\Wrappers\SerializationWrapper}
  * @property        DateTimeImmutable               $createdAt
  * @property        DateTimeImmutable|null          $updatedAt
  */

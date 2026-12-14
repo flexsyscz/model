@@ -1,1 +1,4 @@
+/temp
+/log
 /*/output
+/config/databases/*.local.neon
