@@ -4,12 +4,12 @@ Knihovna `flexsyscz/model`: základ modelu nad Nextras ORM. Abstraktní `Entity`
 
 Společná pravidla knihoven (PHP verze, DressCode, CI, konvence, vydávání) jsou v nadřazeném `../CLAUDE.md`. Tady je jen to, co je specifické pro tento balíček.
 
-Převod na DressCode a GitHub CI je hotový (kroky 1 a 2 plánu), opravy bez změny API také (krok 3). CI zatím neběželo (větev není pushnutá).
+Převod na DressCode a GitHub CI je hotový (kroky 1 a 2 plánu), opravy bez změny API také (krok 3). CI na větvi `fixes-v2.1` zelené (24 jobů).
 
 ## Prostředí
 
 - Závislosti: `nextras/orm ^5.0`, `nette/database ^3.2` (jen kvůli `ConsistencyChecker`, který se ruší), `nette/security ^3.2`, `nette/utils ^4.0`, `flexsyscz/date-time ^2.0`. Dev: `nette/tester`, `phpstan/phpstan-nette` (PHPStan 2), `nette/bootstrap` (DI kontejner v testech).
-- Autoload: `classmap` nad `src/` (po přidání třídy `composer dump-autoload`). Namespace odpovídá adresářům, přechod na PSR-4 je v plánu.
+- Autoload: PSR-4 `Flexsyscz\Model\` → `src/`, v dev `Tests\Resources\` → `tests/Resources/`. Cesta k souboru musí odpovídat namespace.
 - Používají ho `framework` (entity, fasády, služba `Checker` v `config/model.neon`) a `security` (`LoggedUser` pracuje s `Users\User` a `Users\UsersFacade`).
 
 ### Testovací databáze (Docker)
@@ -64,7 +64,8 @@ DB=pgsql "$P" vendor/bin/tester -p "$P" -C tests -s
 
 - Aktuální verze **v2.0.1** (tag na `main`, `bb6f1ed`, 2025-01-21). Větev `release/2.0` neexistuje, stará řada 1.x má větev `v1.0`. `branch-alias` je zastaralý `dev-master: 2.0-dev`.
 - Remoty `github-model` (repozitář `flexsyscz/model`, s CI) a `gitlab-docker`.
-- 2026-12-14: krok 3 hotov: `JsonWrapper` kóduje i objekty; `SerializationWrapper` s `allowed_classes => false`; `EnumWrapper` validuje v `setInjectedValue()` (typ, null), převádí int/string podle typu enumu, `@deprecated`; `Entity` hooky přes `hasProperty()` a `parent::`, `fromValues()` `@return static`; `Facade` generika v phpDocu; `Checker` `@deprecated`. Regresní testy v `tests/Wrappers/WrappersTest.phpt` (4 z nich na původním kódu selžou), `EntityTest` pokrývá entitu bez časových značek (`Tests\Resources\Tags\Tag`) a fasádu (`UserValues`). Ověřeno: `run-tests.sh` (PHP 8.1–8.4 × 3 DB) a lowest deps.
+- 2026-12-14: krok 4: PSR-4 (ověřeno `dump-autoload --strict-psr`), `readme.md` s dokumentací, `CHANGELOG.md` pro 2.1 (pořadí oddílů podle konvence). Zbývá vydání v2.1 (PR → `main`, tag, `release/2.1`) a zvednutí závislosti ve `framework` a `security`. Z dotčeného API používá `framework` jen službu `Checker` v `config/model.neon` (odstranit).
+- 2026-12-14: krok 3 hotov (`f321acf`), větev `fixes-v2.1` pushnutá na oba remoty, CI zelené: `JsonWrapper` kóduje i objekty; `SerializationWrapper` s `allowed_classes => false`; `EnumWrapper` validuje v `setInjectedValue()` (typ, null), převádí int/string podle typu enumu, `@deprecated`; `Entity` hooky přes `hasProperty()` a `parent::`, `fromValues()` `@return static`; `Facade` generika v phpDocu; `Checker` `@deprecated`. Regresní testy v `tests/Wrappers/WrappersTest.phpt` (4 z nich na původním kódu selžou), `EntityTest` pokrývá entitu bez časových značek (`Tests\Resources\Tags\Tag`) a fasádu (`UserValues`). Ověřeno: `run-tests.sh` (PHP 8.1–8.4 × 3 DB) a lowest deps.
 - 2026-12-14: krok 2 hotov ve větvi `fixes-v2.1`: testy nad všemi DB (viz výše), `tests/config/local.neon` s heslem odstraněn z gitu (zůstává v historii), schéma pro MySQL i PostgreSQL bez pevného `id` v `INSERT`, asserty kontrolují počty řádků a znovu načtená data (`$orm->clear()`), testovací `User` má správné typy (`\stdClass $profile`, `array $metadata`), CI workflow. Ověřeno lokálně: všechny verze DB z matice na PHP 8.1 a 8.4; `--prefer-lowest` (PHP 8.1, MariaDB i PostgreSQL) včetně PHPStanu. Kvůli lowest deps: testový kontejner zapíná jen potřebná rozšíření `Configurator` (rozšíření `security` z `nette/security` 3.2.0 vyžaduje `nette/http`), výjimka pro `Checker` v `phpstan.neon` má `reportUnmatched: false` a `excludePaths` je volitelná `tests/temp (?)` (v čistém checkoutu neexistuje). Commit ve větvi `fixes-v2.1`.
 - 2026-12-14: krok 1 plánu hotov (commit `9cca4ec` ve větvi `fixes-v2.1`): `composer.json` (`php: 8.1 - 8.4`, `nette/utils`, bez `nette/coding-standard`, `dev-main: 2.1-dev`), DressCode (`dresscode.neon`, skripty z `file-system`, `fix-cs.sh` nad `src/` i `tests/`), `.gitattributes`, `.gitignore`, `LICENSE`, `CHANGELOG.md`, PHPStan nad `tests/` bez chyb (výjimka jen pro `ConsistencyChecker`, `tests/temp` vyřazen). Testovací enum `UserType` má případy v PascalCase. `UsersMapper::refresh()` posílá SQL přímo driveru (bez zdvojování `[`/`]`). Testy entit OK na PHP 8.1–8.4 s MariaDB i MySQL.
 - 2026-12-14: založen `CLAUDE.md`, Docker prostředí (`compose.yaml`, `tests/config/databases/`), analýza kódu a plán níže. Ověřeno: připojení ke všem třem DB přes Nextras DBAL na PHP 8.1 i 8.4; testy entit (`tests/Model`) procházejí na MariaDB i MySQL s `-j 1`. PostgreSQL zatím nemá schéma (`setup.sql` je MySQL syntaxe).
@@ -100,7 +101,7 @@ Pořadí kroků, každý krok odsouhlasí uživatel. Kroky 1–4 nemění API �
    - `EnumWrapper`: kontrola `BackedEnum` dané třídy, neplatná hodnota → výjimka, int-backed enum bez převodu na string; označit `@deprecated` ve prospěch nativní podpory Nextras (jen vynechat `{wrapper …}`).
    - `Entity`: `hasProperty()` místo try/catch, volat `parent::`, `fromValues()` s phpDoc `@return static`.
    - `Facade`: phpDoc generika (`@return E`, `@param E`), aby aplikace nepotřebovaly `@method` a `instanceof`; volitelně cache repozitáře.
-4. **Přechod na PSR-4** (další krok) a dokumentace v `readme.md` (entita, fasáda, wrappery, testovací DB). Vydat **v2.1**, zvednout závislost ve `framework` a `security`.
+4. **Přechod na PSR-4** (rozpracováno) a dokumentace v `readme.md` (entita, fasáda, wrappery, testovací DB). Vydat **v2.1**, zvednout závislost ve `framework` a `security`.
 5. **`ConsistencyChecker` pryč** (v3.0): ve v2.1 označit `@deprecated` (odkaz na `framework/bin/deploy/db-checker.sh`) a ve `framework` odstranit službu z `config/model.neon`; ve v3.0 smazat `src/ConsistencyChecker`, test, `database:` z `tests/config/dbal.neon` a závislost `nette/database` (framework ji má vlastní).
 
 ### Rozhodnutí (2026-12-14)

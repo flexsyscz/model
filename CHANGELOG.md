@@ -1,7 +1,7 @@
 Changelog
 =========
 
-2.1 (unreleased)
+2.1 (2026-12-14)
 ----------------
 
 **Upgrade notes**
@@ -14,8 +14,14 @@ Changelog
 
 **Added**
 
-- License, changelog and continuous integration.
+- Documentation, license, changelog and continuous integration.
 - Tests run on MariaDB 10.6 – 11.8, MySQL 8.0 – 9 and PostgreSQL 14 – 18, locally in Docker (`compose.yaml`).
+
+**Changed**
+
+- `Facade` generics: `create()` returns `E`, `update()` and `delete()` accept `E` (phpDoc only). `Entity::fromValues()` returns `static` (phpDoc only).
+- Autoloading by PSR-4 instead of a classmap.
+- Coding standard checked by DressCode instead of the abandoned `nette/coding-standard`, which was removed from the dev dependencies.
 
 **Fixed**
 
@@ -26,12 +32,6 @@ Changelog
 
 - `ConsistencyChecker\Checker`, it will be removed in 3.0. Use `bin/deploy/db-checker.sh` of `flexsyscz/framework`, which compares indexes, foreign keys and PostgreSQL databases too.
 - `Wrappers\EnumWrapper`, Nextras ORM 5 supports backed enums natively. Remove the `{wrapper EnumWrapper}` modifier.
-
-**Changed**
-
-- `Facade` generics: `create()` returns `E`, `update()` and `delete()` accept `E` (phpDoc only). `Entity::fromValues()` returns `static` (phpDoc only).
-
-- Coding standard checked by DressCode instead of the abandoned `nette/coding-standard`, which was removed from the dev dependencies.
 
 
 Older versions

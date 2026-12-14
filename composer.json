@@ -1,6 +1,6 @@
 {
 	"name": "flexsyscz/model",
-	"description": "Model features over Nextras ORM & Nette Database.",
+	"description": "Base entity, facade and property wrappers for Nextras ORM.",
 	"keywords": ["flexsyscz", "model", "database", "entity", "repository", "facade"],
 	"homepage": "https://www.flexsys.cz",
 	"license": ["BSD-3-Clause", "GPL-2.0-only", "GPL-3.0-only"],
@@ -24,10 +24,14 @@
 		"nette/bootstrap": "^3.2"
 	},
 	"autoload": {
-		"classmap": ["src/"]
+		"psr-4": {
+			"Flexsyscz\\Model\\": "src/"
+		}
 	},
 	"autoload-dev": {
-		"classmap": ["tests/Resources/"]
+		"psr-4": {
+			"Tests\\Resources\\": "tests/Resources/"
+		}
 	},
 	"minimum-stability": "stable",
 	"scripts": {
