@@ -7,7 +7,6 @@ use Flexsyscz\Model\Entity;
 
 /**
  * Entity without createdAt and updatedAt.
- *
  * @property        int                             $id                         {primary}
  * @property        string                          $name
  */
